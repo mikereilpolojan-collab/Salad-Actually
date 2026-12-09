@@ -65,7 +65,7 @@
 
         @media print {
             body * { visibility: hidden !important; }
-            #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
+            #receipt-print-area, #receipt-print-area * { visibility: visible !important; color: #000000 !important; }
             #receipt-print-area { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 10px !important; }
         }
     </style>
@@ -221,34 +221,34 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1.5">Payment Method *</label>
-            <div id="receipt-print-area" class="bg-white text-slate-900 font-mono text-sm p-5 rounded-2xl border border-slate-200 shadow-inner">
-                <div class="text-center space-y-1 mb-4">
-                    <h2 class="font-extrabold text-xl uppercase tracking-wider">Salad, Actually</h2>
-                    <p class="text-xs text-slate-500">MADE FRESH, MADE TO SATISFY.</p>
-                </div>
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
+                                <select id="cust-payment-method" required
+                                    class="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none font-semibold text-slate-700 transition-all">
+                                    <option value="GCASH">GCASH Payment</option>
+                                    <option value="Cash On Delivery">Cash On Delivery</option>
+                                </select>
+                            </div>
+                        </div>
 
-                <div class="space-y-1.5 text-sm font-sans">
-                    <div class="flex justify-between"><span class="text-slate-500">Date:</span> <span id="rec-date" class="font-bold">--</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Customer:</span> <span id="rec-name" class="font-extrabold">--</span></div>
-                </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Payment Status *</label>
+                            <select id="cust-payment-status" required
+                                class="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none font-semibold text-slate-700 transition-all">
+                                <option value="Unpaid">Unpaid</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
 
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Order Breakdown</p>
-                <div id="rec-items-list" class="space-y-1.5 text-sm font-sans"></div>
-                
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-                <div class="space-y-1.5 text-sm font-sans">
-                    <div class="flex justify-between"><span class="text-slate-500">Subtotal:</span> <span id="rec-subtotal" class="font-semibold">₱0.00</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Transport:</span> <span id="rec-trans" class="font-semibold">₱0.00</span></div>
-                    <div class="flex justify-between text-lg font-black pt-2 mt-2 border-t border-slate-200">
-                        <span>TOTAL:</span> <span id="rec-total">₱0.00</span>
-                    </div>
-                </div>
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-                <div class="text-center font-sans space-y-1">
-                    <p class="text-xs text-slate-500">Thank you for choosing Salad, Actually. Stay blessed!</p>
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">THIS IS NOT AN OFFICIAL RECEIPT</p>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Notes / Address</label>
+                            <textarea id="cust-notes" rows="2" placeholder="Specific notes or complete delivery address..."
+                                class="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition-all resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 px-4 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-2xl shadow-float transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            Confirm & Save Order
+                        </button>
+                    </form>
                 </div>
             </div>
         </section>
@@ -575,7 +575,7 @@
         </div>
     </div>
 
-    <!-- Receipt Container -->
+    <!-- Single Thermal Receipt Modal Container -->
     <div id="receipt-modal-container" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center pb-2">
@@ -587,34 +587,31 @@
                 </button>
             </div>
 
-            <div id="receipt-print-area" class="bg-white text-slate-900 font-mono text-xs p-5 rounded-2xl border border-slate-200 shadow-inner">
-                <div class="text-center space-y-1 mb-4">
-                    <h2 class="font-extrabold text-base uppercase tracking-wider">Salad, Actually</h2>
-                    <p class="text-[10px] text-slate-500">MADE FRESH, MADE TO SATISFY.</p>
-                </div>
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-
-                <div class="space-y-1 text-[11px] font-sans">
-                    <div class="flex justify-between"><span class="text-slate-500">Date:</span> <span id="rec-date" class="font-bold">--</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Customer:</span> <span id="rec-name" class="font-extrabold">--</span></div>
+            <div id="receipt-print-area" class="bg-white text-black font-sans text-sm font-extrabold p-5 rounded-2xl border border-slate-200 shadow-inner">
+                <div class="text-center space-y-1 mb-5">
+                    <h2 class="font-black text-2xl uppercase tracking-wider text-black">Salad, Actually</h2>
+                    <p class="text-xs font-extrabold text-black">MADE FRESH, MADE TO SATISFY.</p>
                 </div>
 
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Order Breakdown</p>
-                <div id="rec-items-list" class="space-y-1 text-[11px] font-sans"></div>
+                <div class="space-y-1.5 text-sm font-extrabold text-black mb-5">
+                    <div class="flex justify-between"><span>Date:</span> <span id="rec-date" class="font-black">--</span></div>
+                    <div class="flex justify-between"><span>Customer:</span> <span id="rec-name" class="font-black">--</span></div>
+                </div>
+
+                <p class="text-xs font-black text-black uppercase tracking-wider mb-2">Order Breakdown</p>
+                <div id="rec-items-list" class="space-y-1.5 text-sm font-extrabold text-black mb-5"></div>
                 
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-                <div class="space-y-1 text-[11px] font-sans">
-                    <div class="flex justify-between"><span class="text-slate-500">Subtotal:</span> <span id="rec-subtotal" class="font-semibold">₱0.00</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Transport:</span> <span id="rec-trans" class="font-semibold">₱0.00</span></div>
-                    <div class="flex justify-between text-sm font-black pt-2 mt-2 border-t border-slate-200">
+                <div class="space-y-1.5 text-sm font-extrabold text-black">
+                    <div class="flex justify-between"><span>Subtotal:</span> <span id="rec-subtotal" class="font-black">₱0.00</span></div>
+                    <div class="flex justify-between"><span>Transport:</span> <span id="rec-trans" class="font-black">₱0.00</span></div>
+                    <div class="flex justify-between text-xl font-black text-black pt-2.5 mt-2.5 border-t-2 border-black">
                         <span>TOTAL:</span> <span id="rec-total">₱0.00</span>
                     </div>
                 </div>
-                <div class="border-b border-dashed border-slate-300 my-3"></div>
-                <div class="text-center font-sans space-y-1">
-                    <p class="text-[10px] text-slate-500">Thank you for choosing Salad, Actually. Stay blessed!</p>
-                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">THIS IS NOT AN OFFICIAL RECEIPT</p>
+
+                <div class="text-center space-y-1 mt-6">
+                    <p class="text-xs font-extrabold text-black">Thank you for choosing Salad, Actually. Stay blessed!</p>
+                    <p class="text-xs font-black text-black uppercase tracking-wider">THIS IS NOT AN OFFICIAL RECEIPT</p>
                 </div>
             </div>
 
@@ -1240,7 +1237,7 @@
             document.getElementById('rec-name').innerText = o.customerName;
             
             const sub = o.items.reduce((s,i)=>s+(i.price*i.quantity),0);
-            document.getElementById('rec-items-list').innerHTML = o.items.map(i=>`<div class="flex justify-between"><span>${i.quantity}x ${i.name}</span><span class="font-bold">₱${(i.price*i.quantity).toFixed(2)}</span></div>`).join('');
+            document.getElementById('rec-items-list').innerHTML = o.items.map(i=>`<div class="flex justify-between"><span>${i.quantity}x ${i.name}</span><span class="font-black">₱${(i.price*i.quantity).toFixed(2)}</span></div>`).join('');
             document.getElementById('rec-subtotal').innerText = `₱${sub.toFixed(2)}`;
             document.getElementById('rec-trans').innerText = `₱${(o.transportationFee||0).toFixed(2)}`;
             document.getElementById('rec-total').innerText = `₱${o.totalPrice.toFixed(2)}`;
@@ -1274,109 +1271,84 @@
 
                 let y = 10;
 
-                // Header
+                // Header - Solid Black Bold
+                pdf.setTextColor(0, 0, 0);
                 pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(14);
+                pdf.setFontSize(15);
                 pdf.text('SALAD, ACTUALLY', pdfWidth / 2, y, { align: 'center' });
                 y += 5;
 
-                pdf.setFont('helvetica', 'normal');
-                pdf.setFontSize(8);
-                pdf.setTextColor(100, 116, 139);
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(8.5);
                 pdf.text('MADE FRESH, MADE TO SATISFY.', pdfWidth / 2, y, { align: 'center' });
-                y += 4;
-
-                // Divider
-                pdf.setDrawColor(180);
-                pdf.setLineDashPattern([1, 1], 0);
-                pdf.line(margin, y, pdfWidth - margin, y);
-                y += 6;
+                y += 7;
 
                 // Customer & Date Info
-                pdf.setTextColor(15, 23, 42);
-                pdf.setFontSize(10);
-                pdf.setFont('helvetica', 'normal');
-                pdf.text('Date:', margin, y);
+                pdf.setFontSize(10.5);
                 pdf.setFont('helvetica', 'bold');
+                pdf.text('Date:', margin, y);
                 pdf.text(String(dateStr), pdfWidth - margin, y, { align: 'right' });
                 y += 5.5;
 
-                pdf.setFont('helvetica', 'normal');
                 pdf.text('Customer:', margin, y);
-                pdf.setFont('helvetica', 'bold');
                 const custLines = pdf.splitTextToSize(String(o.customerName || ''), contentWidth - 20);
                 pdf.text(custLines, pdfWidth - margin, y, { align: 'right' });
-                y += (custLines.length * 5) + 1;
-
-                // Divider
-                pdf.line(margin, y, pdfWidth - margin, y);
-                y += 5;
+                y += (custLines.length * 5) + 4;
 
                 // Items Section
-                pdf.setFontSize(8);
-                pdf.setTextColor(100, 116, 139);
+                pdf.setFontSize(9);
+                pdf.setFont('helvetica', 'bold');
                 pdf.text('ORDER BREAKDOWN', margin, y);
                 y += 5;
 
-                pdf.setFontSize(10);
-                pdf.setTextColor(15, 23, 42);
+                pdf.setFontSize(10.5);
+                pdf.setFont('helvetica', 'bold');
                 items.forEach(item => {
                     const priceText = `PHP ${(item.price * item.quantity).toFixed(2)}`;
                     const labelText = `${item.quantity}x ${item.name}`;
-                    const wrappedLabel = pdf.splitTextToSize(labelText, contentWidth - 22);
+                    const wrappedLabel = pdf.splitTextToSize(labelText, contentWidth - 24);
 
-                    pdf.setFont('helvetica', 'normal');
                     pdf.text(wrappedLabel, margin, y);
-                    pdf.setFont('helvetica', 'bold');
                     pdf.text(priceText, pdfWidth - margin, y, { align: 'right' });
 
                     y += (wrappedLabel.length * 4.8) + 1.5;
                 });
 
-                y += 1;
-                pdf.line(margin, y, pdfWidth - margin, y);
-                y += 5.5;
+                y += 3;
 
                 // Subtotal & Transport
-                pdf.setFontSize(10);
-                pdf.setFont('helvetica', 'normal');
-                pdf.text('Subtotal:', margin, y);
+                pdf.setFontSize(10.5);
                 pdf.setFont('helvetica', 'bold');
+                pdf.text('Subtotal:', margin, y);
                 pdf.text(`PHP ${sub.toFixed(2)}`, pdfWidth - margin, y, { align: 'right' });
                 y += 5.5;
 
-                pdf.setFont('helvetica', 'normal');
                 pdf.text('Transport:', margin, y);
-                pdf.setFont('helvetica', 'bold');
                 pdf.text(`PHP ${trans.toFixed(2)}`, pdfWidth - margin, y, { align: 'right' });
                 y += 4;
 
-                pdf.setLineDashPattern([], 0);
+                // Single solid black line between Transport and TOTAL
+                pdf.setDrawColor(0, 0, 0);
+                pdf.setLineWidth(0.5);
                 pdf.line(margin, y, pdfWidth - margin, y);
                 y += 6.5;
 
                 // Grand Total
-                pdf.setFontSize(13);
+                pdf.setFontSize(14);
                 pdf.setFont('helvetica', 'bold');
                 pdf.text('TOTAL:', margin, y);
                 pdf.text(`PHP ${total.toFixed(2)}`, pdfWidth - margin, y, { align: 'right' });
-                y += 5;
-
-                pdf.setLineDashPattern([1, 1], 0);
-                pdf.line(margin, y, pdfWidth - margin, y);
-                y += 6;
+                y += 8;
 
                 // Footer Note
-                pdf.setFont('helvetica', 'normal');
-                pdf.setFontSize(8.5);
-                pdf.setTextColor(100, 116, 139);
-                pdf.text('Thank you for choosing Salad, Actually.', pdfWidth / 2, y, { align: 'center' });
-                y += 4;
-                pdf.text('Stay blessed!', pdfWidth / 2, y, { align: 'center' });
-                y += 5;
-
                 pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(8);
+                pdf.setFontSize(9);
+                pdf.text('Thank you for choosing Salad, Actually.', pdfWidth / 2, y, { align: 'center' });
+                y += 4.5;
+                pdf.text('Stay blessed!', pdfWidth / 2, y, { align: 'center' });
+                y += 5.5;
+
+                pdf.setFontSize(8.5);
                 pdf.text('THIS IS NOT AN OFFICIAL RECEIPT', pdfWidth / 2, y, { align: 'center' });
 
                 const safeName = (o.customerName || 'Customer').replace(/[^a-zA-Z0-9_-]/g, '_');
