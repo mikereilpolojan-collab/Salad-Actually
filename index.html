@@ -221,34 +221,34 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1.5">Payment Method *</label>
-                                <select id="cust-payment-method" required
-                                    class="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none font-semibold text-slate-700 transition-all">
-                                    <option value="GCASH">GCASH Payment</option>
-                                    <option value="Cash On Delivery">Cash On Delivery</option>
-                                </select>
-                            </div>
-                        </div>
+            <div id="receipt-print-area" class="bg-white text-slate-900 font-mono text-sm p-5 rounded-2xl border border-slate-200 shadow-inner">
+                <div class="text-center space-y-1 mb-4">
+                    <h2 class="font-extrabold text-xl uppercase tracking-wider">Salad, Actually</h2>
+                    <p class="text-xs text-slate-500">MADE FRESH, MADE TO SATISFY.</p>
+                </div>
+                <div class="border-b border-dashed border-slate-300 my-3"></div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Payment Status *</label>
-                            <select id="cust-payment-status" required
-                                class="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none font-semibold text-slate-700 transition-all">
-                                <option value="Unpaid">Unpaid</option>
-                                <option value="Paid">Paid</option>
-                            </select>
-                        </div>
+                <div class="space-y-1.5 text-sm font-sans">
+                    <div class="flex justify-between"><span class="text-slate-500">Date:</span> <span id="rec-date" class="font-bold">--</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Customer:</span> <span id="rec-name" class="font-extrabold">--</span></div>
+                </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Notes / Address</label>
-                            <textarea id="cust-notes" rows="2" placeholder="Specific notes or complete delivery address..."
-                                class="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition-all resize-none"></textarea>
-                        </div>
-
-                        <button type="submit" class="w-full py-4 px-4 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-2xl shadow-float transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-check"></i>
-                            Confirm & Save Order
-                        </button>
-                    </form>
+                <div class="border-b border-dashed border-slate-300 my-3"></div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Order Breakdown</p>
+                <div id="rec-items-list" class="space-y-1.5 text-sm font-sans"></div>
+                
+                <div class="border-b border-dashed border-slate-300 my-3"></div>
+                <div class="space-y-1.5 text-sm font-sans">
+                    <div class="flex justify-between"><span class="text-slate-500">Subtotal:</span> <span id="rec-subtotal" class="font-semibold">₱0.00</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Transport:</span> <span id="rec-trans" class="font-semibold">₱0.00</span></div>
+                    <div class="flex justify-between text-lg font-black pt-2 mt-2 border-t border-slate-200">
+                        <span>TOTAL:</span> <span id="rec-total">₱0.00</span>
+                    </div>
+                </div>
+                <div class="border-b border-dashed border-slate-300 my-3"></div>
+                <div class="text-center font-sans space-y-1">
+                    <p class="text-xs text-slate-500">Thank you for choosing Salad, Actually. Stay blessed!</p>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">THIS IS NOT AN OFFICIAL RECEIPT</p>
                 </div>
             </div>
         </section>
@@ -1249,40 +1249,145 @@
         };
         window.closeReceiptModal = () => document.getElementById('receipt-modal-container').classList.add('hidden');
         window.saveReceiptAsPDF = () => {
-            const receiptEl = document.getElementById('receipt-print-area');
-            if (!receiptEl) return;
+            if (!currentReceiptOrder) return;
 
-            showToast("Generating PDF receipt...", "success");
-
-            html2canvas(receiptEl, {
-                scale: 3,
-                backgroundColor: '#ffffff'
-            }).then(canvas => {
-                const imgData = canvas.toDataURL('image/png');
+            try {
                 const { jsPDF } = window.jspdf;
+                const o = currentReceiptOrder;
+                const items = o.items || [];
+                const sub = items.reduce((s, i) => s + (i.price * i.quantity), 0);
+                const trans = o.transportationFee || 0;
+                const total = o.totalPrice || (sub + trans);
+                const dateStr = o.targetDate || getFormattedDate(new Date());
 
-                // Size the PDF cleanly around the receipt dimensions (in mm)
+                // Calculate dynamic receipt height (in mm) for 80mm thermal width
                 const pdfWidth = 80;
-                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                const margin = 6;
+                const contentWidth = pdfWidth - margin * 2;
+                const estimatedHeight = 82 + (items.length * 7);
 
                 const pdf = new jsPDF({
                     orientation: 'portrait',
                     unit: 'mm',
-                    format: [pdfWidth, pdfHeight]
+                    format: [pdfWidth, Math.max(95, estimatedHeight)]
                 });
 
-                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                let y = 10;
 
-                const fileName = currentReceiptOrder
-                    ? `Receipt_${currentReceiptOrder.customerName.replace(/\s+/g, '_')}_${currentReceiptOrder.id}.pdf`
-                    : 'Receipt.pdf';
+                // Header
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(14);
+                pdf.text('SALAD, ACTUALLY', pdfWidth / 2, y, { align: 'center' });
+                y += 5;
 
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text('MADE FRESH, MADE TO SATISFY.', pdfWidth / 2, y, { align: 'center' });
+                y += 4;
+
+                // Divider
+                pdf.setDrawColor(180);
+                pdf.setLineDashPattern([1, 1], 0);
+                pdf.line(margin, y, pdfWidth - margin, y);
+                y += 6;
+
+                // Customer & Date Info
+                pdf.setTextColor(15, 23, 42);
+                pdf.setFontSize(10);
+                pdf.setFont('helvetica', 'normal');
+                pdf.text('Date:', margin, y);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text(String(dateStr), pdfWidth - margin, y, { align: 'right' });
+                y += 5.5;
+
+                pdf.setFont('helvetica', 'normal');
+                pdf.text('Customer:', margin, y);
+                pdf.setFont('helvetica', 'bold');
+                const custLines = pdf.splitTextToSize(String(o.customerName || ''), contentWidth - 20);
+                pdf.text(custLines, pdfWidth - margin, y, { align: 'right' });
+                y += (custLines.length * 5) + 1;
+
+                // Divider
+                pdf.line(margin, y, pdfWidth - margin, y);
+                y += 5;
+
+                // Items Section
+                pdf.setFontSize(8);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text('ORDER BREAKDOWN', margin, y);
+                y += 5;
+
+                pdf.setFontSize(10);
+                pdf.setTextColor(15, 23, 42);
+                items.forEach(item => {
+                    const priceText = `PHP ${(item.price * item.quantity).toFixed(2)}`;
+                    const labelText = `${item.quantity}x ${item.name}`;
+                    const wrappedLabel = pdf.splitTextToSize(labelText, contentWidth - 22);
+
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.text(wrappedLabel, margin, y);
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.text(priceText, pdfWidth - margin, y, { align: 'right' });
+
+                    y += (wrappedLabel.length * 4.8) + 1.5;
+                });
+
+                y += 1;
+                pdf.line(margin, y, pdfWidth - margin, y);
+                y += 5.5;
+
+                // Subtotal & Transport
+                pdf.setFontSize(10);
+                pdf.setFont('helvetica', 'normal');
+                pdf.text('Subtotal:', margin, y);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text(`PHP ${sub.toFixed(2)}`, pdfWidth - margin, y, { align: 'right' });
+                y += 5.5;
+
+                pdf.setFont('helvetica', 'normal');
+                pdf.text('Transport:', margin, y);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text(`PHP ${trans.toFixed(2)}`, pdfWidth - margin, y, { align: 'right' });
+                y += 4;
+
+                pdf.setLineDashPattern([], 0);
+                pdf.line(margin, y, pdfWidth - margin, y);
+                y += 6.5;
+
+                // Grand Total
+                pdf.setFontSize(13);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('TOTAL:', margin, y);
+                pdf.text(`PHP ${total.toFixed(2)}`, pdfWidth - margin, y, { align: 'right' });
+                y += 5;
+
+                pdf.setLineDashPattern([1, 1], 0);
+                pdf.line(margin, y, pdfWidth - margin, y);
+                y += 6;
+
+                // Footer Note
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8.5);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text('Thank you for choosing Salad, Actually.', pdfWidth / 2, y, { align: 'center' });
+                y += 4;
+                pdf.text('Stay blessed!', pdfWidth / 2, y, { align: 'center' });
+                y += 5;
+
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(8);
+                pdf.text('THIS IS NOT AN OFFICIAL RECEIPT', pdfWidth / 2, y, { align: 'center' });
+
+                const safeName = (o.customerName || 'Customer').replace(/[^a-zA-Z0-9_-]/g, '_');
+                const fileName = `Receipt_${safeName}_${o.id || 'Order'}.pdf`;
                 pdf.save(fileName);
+
                 showToast("Receipt PDF saved!", "success");
-            }).catch(err => {
+            } catch (err) {
                 console.error("PDF generation error:", err);
                 showToast("Failed to save PDF.", "error");
-            });
+            }
         };
 
         // Firebase Sync
