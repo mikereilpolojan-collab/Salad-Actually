@@ -246,9 +246,9 @@
 
                         <button type="submit" class="w-full py-4 px-4 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-2xl shadow-float transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
                             <i class="fa-solid fa-check"></i>
-                            Confirm & Save Order
-                        </button>
-                    </form>
+                <div class="text-center mt-6">
+                    <p class="text-xs font-extrabold text-black">Thank you for choosing Salad, Actually. Stay blessed!</p>
+                    <p class="text-xs font-black text-black uppercase tracking-wider mt-4">THIS IS NOT AN OFFICIAL RECEIPT</p>
                 </div>
             </div>
         </section>
@@ -1274,7 +1274,7 @@
                     itemsHeight += (wrappedLabel.length * 4.8) + 1.5;
                 });
 
-                const exactHeight = 10 + 5 + 7 + 5.5 + (custLines.length * 5) + 4 + 5 + itemsHeight + 3 + 5.5 + 4 + 6.5 + 8 + 4.5 + 5.5 + 14;
+                const exactHeight = 10 + 5 + 7 + 5.5 + (custLines.length * 5) + 4 + 5 + itemsHeight + 3 + 5.5 + 4 + 6.5 + 8 + 4.5 + 9 + 14;
 
                 const pdf = new jsPDF({
                     orientation: 'portrait',
@@ -1358,7 +1358,7 @@
                 pdf.text('Thank you for choosing Salad, Actually.', pdfWidth / 2, y, { align: 'center' });
                 y += 4.5;
                 pdf.text('Stay blessed!', pdfWidth / 2, y, { align: 'center' });
-                y += 5.5;
+                y += 9;
 
                 pdf.setFontSize(8.5);
                 pdf.text('THIS IS NOT AN OFFICIAL RECEIPT', pdfWidth / 2, y, { align: 'center' });
