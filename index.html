@@ -1261,12 +1261,25 @@
                 const pdfWidth = 80;
                 const margin = 6;
                 const contentWidth = pdfWidth - margin * 2;
-                const estimatedHeight = 82 + (items.length * 7);
+
+                // Measure wrapped lines accurately before creating the PDF page
+                const tempPdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [pdfWidth, 200] });
+                tempPdf.setFont('helvetica', 'bold');
+                tempPdf.setFontSize(10.5);
+                const custLines = tempPdf.splitTextToSize(String(o.customerName || ''), contentWidth - 20);
+                let itemsHeight = 0;
+                items.forEach(item => {
+                    const labelText = `${item.quantity}x ${item.name}`;
+                    const wrappedLabel = tempPdf.splitTextToSize(labelText, contentWidth - 24);
+                    itemsHeight += (wrappedLabel.length * 4.8) + 1.5;
+                });
+
+                const exactHeight = 10 + 5 + 7 + 5.5 + (custLines.length * 5) + 4 + 5 + itemsHeight + 3 + 5.5 + 4 + 6.5 + 8 + 4.5 + 5.5 + 14;
 
                 const pdf = new jsPDF({
                     orientation: 'portrait',
                     unit: 'mm',
-                    format: [pdfWidth, Math.max(95, estimatedHeight)]
+                    format: [pdfWidth, Math.max(105, exactHeight)]
                 });
 
                 let y = 10;
@@ -1291,7 +1304,6 @@
                 y += 5.5;
 
                 pdf.text('Customer:', margin, y);
-                const custLines = pdf.splitTextToSize(String(o.customerName || ''), contentWidth - 20);
                 pdf.text(custLines, pdfWidth - margin, y, { align: 'right' });
                 y += (custLines.length * 5) + 4;
 
