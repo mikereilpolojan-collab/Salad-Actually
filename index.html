@@ -246,9 +246,9 @@
 
                         <button type="submit" class="w-full py-4 px-4 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-2xl shadow-float transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
                             <i class="fa-solid fa-check"></i>
-                <div class="text-center mt-6">
-                    <p class="text-xs font-extrabold text-black">Thank you for choosing Salad, Actually. Stay blessed!</p>
-                    <p class="text-xs font-black text-black uppercase tracking-wider mt-4">THIS IS NOT AN OFFICIAL RECEIPT</p>
+                            Confirm & Save Order
+                        </button>
+                    </form>
                 </div>
             </div>
         </section>
@@ -272,8 +272,7 @@
 
             <!-- Status Filter Tabs -->
             <div class="flex items-center gap-3 overflow-x-auto hide-scrollbar pb-2" id="filter-bar">
-                <button type="button" onclick="setFilter('All')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-md transition-all shrink-0">All</button>
-                <button type="button" onclick="setFilter('Preparing')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-slate-800 transition-all shrink-0">Preparing (Today)</button>
+                <button type="button" onclick="setFilter('Preparing')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-md transition-all shrink-0">Preparing (Today)</button>
                 <button type="button" onclick="setFilter('Advance Day Reservation')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-slate-800 transition-all shrink-0">Advance Reservations</button>
                 <button type="button" onclick="setFilter('For Pick-up')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-slate-800 transition-all shrink-0">For Pick-up</button>
                 <button type="button" onclick="setFilter('For Delivery')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-slate-800 transition-all shrink-0">For Delivery</button>
@@ -662,23 +661,26 @@
             { id: 15, name: "Chicken Veggie Wrap", price: 120, icon: "fa-scroll", category: "Rolls & Wraps" },
             { id: 17, name: "Grilled Chicken Roll", price: 160, icon: "fa-utensils", category: "Rolls & Wraps" },
             
-            { id: 6, name: "Chicken Adobo Rice Bowl", price: 110, icon: "fa-bowl-rice", category: "Rice Bowls" },
-            { id: 7, name: "Cajun Salmon Rice Bowl", price: 130, icon: "fa-fish", category: "Rice Bowls" },
-            
-            { id: 4, name: "Peanut Butter Banana", price: 65, icon: "fa-cookie", category: "Snacks & Desserts" },
-            { id: 5, name: "Dragon Fruit Trail Mix", price: 75, icon: "fa-seedling", category: "Snacks & Desserts" },
-            { id: 16, name: "Mango Trail Mix", price: 75, icon: "fa-seedling", category: "Snacks & Desserts" },
             { id: 11, name: "Mango Sticky", price: 160, icon: "fa-bowl-food", category: "Snacks & Desserts" },
             
             { id: 9, name: "Grilled Chicken Salad Food Tray", price: 1250, icon: "fa-boxes-packing", category: "Food Trays" },
-            { id: 10, name: "Mango Kani Roll Food Tray", price: 600, icon: "fa-boxes-packing", category: "Food Trays" }
+            { id: 18, name: "Protein-packed Salad Food Tray", price: 1250, icon: "fa-boxes-packing", category: "Food Trays" },
+            { id: 19, name: "Tropical Crunch Salad Food Tray", price: 600, icon: "fa-boxes-packing", category: "Food Trays" },
+            { id: 20, name: "Mango Sticky Rice Food Tray", price: 550, icon: "fa-boxes-packing", category: "Food Trays" },
+            { id: 21, name: "Grilled Chicken Roll Food Tray", price: 600, icon: "fa-boxes-packing", category: "Food Trays" },
+            { id: 22, name: "Mini Chicken Wrap Food Tray", price: 750, icon: "fa-boxes-packing", category: "Food Trays" },
+            { id: 10, name: "Mango Kani Roll Food Tray", price: 600, icon: "fa-boxes-packing", category: "Food Trays" },
+
+            { id: 23, name: "Grilled Chicken Roll Half-sized Food Tray", price: 300, icon: "fa-box", category: "Half-sized Tray" },
+            { id: 24, name: "Mini Chicken Wrap Half-sized Food Tray", price: 370, icon: "fa-box", category: "Half-sized Tray" },
+            { id: 25, name: "Mango Kani Roll Half-sized Food Tray", price: 300, icon: "fa-box", category: "Half-sized Tray" }
         ];
 
         // State Variables
         let cart = {}; 
         let activeOrders = [];
         let archivedReports = {};
-        let currentFilter = 'All';
+        let currentFilter = 'Preparing';
         let selectedDate = getFormattedDate(new Date());
         let editingCart = {}; 
         let currentReceiptOrder = null;
@@ -905,7 +907,7 @@
             badge.innerText = activeOrders.length; badge.classList.toggle('hidden', activeOrders.length===0);
             
             document.querySelectorAll('.filter-btn').forEach(btn => {
-                if(btn.innerText.includes(currentFilter) || (currentFilter==='All' && btn.innerText==='All')) {
+                if(btn.innerText.includes(currentFilter)) {
                     btn.className = "filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-md transition-all shrink-0";
                 } else {
                     btn.className = "filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-slate-800 transition-all shrink-0";
@@ -913,7 +915,6 @@
             });
 
             const filtered = activeOrders.filter(o => {
-                if(currentFilter === 'All') return true;
                 if(currentFilter === 'Preparing') return o.status === 'Preparing';
                 if(currentFilter === 'Advance Day Reservation') return o.status === 'Reserved';
                 if(currentFilter === 'For Pick-up') return o.status === 'For Pick-up';
@@ -1125,18 +1126,21 @@
         // Reports & Archives
         window.triggerManualDailyArchive = async () => {
             const today = getFormattedDate(new Date());
-            if(activeOrders.length === 0) return showToast("No orders to archive.");
+            const completedOrders = activeOrders.filter(o => o.status === 'Delivered/Completed');
+            if(completedOrders.length === 0) return showToast("No Delivered/Completed orders to archive.", "error");
+            
             const rep = archivedReports[today] || { orders:[], expenses:[] };
-            rep.orders = [...rep.orders, ...activeOrders];
+            rep.orders = [...rep.orders, ...completedOrders];
             
             if(isFirebaseAvailable && db) {
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'dailyReports', today), rep);
-                for(let o of activeOrders) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activeOrders', o.id));
+                for(let o of completedOrders) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activeOrders', o.id));
             } else {
                 archivedReports[today] = rep; localStorage.setItem(LOCAL_REPORTS_KEY, JSON.stringify(archivedReports));
-                activeOrders=[]; localStorage.removeItem(LOCAL_ORDERS_KEY);
+                activeOrders = activeOrders.filter(o => o.status !== 'Delivered/Completed');
+                localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(activeOrders));
             }
-            renderOrdersFeed(); showToast("Archived Today's Orders!", "success");
+            renderOrdersFeed(); showToast(`Archived ${completedOrders.length} completed order(s)!`, "success");
         };
 
         window.loadSelectedDateReport = () => {
